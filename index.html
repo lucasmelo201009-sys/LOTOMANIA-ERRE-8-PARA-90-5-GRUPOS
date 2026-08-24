@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lotomania 92 — 5 Jogos de 90</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --felt-dark:#0b3d2e;
+    --felt:#0f4f3a;
+    --felt-light:#146349;
+    --gold:#d4af37;
+    --gold-soft:#e8c96a;
+    --cream:#f4efe6;
+    --cream-dim:#c9c2b3;
+    --red:#c1440e;
+    --red-soft:#e06a3a;
+    --line: rgba(244,239,230,0.14);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, var(--felt-light), transparent 60%),
+      var(--felt-dark);
+    color:var(--cream);
+    font-family:'Inter', sans-serif;
+    padding:32px 18px 60px;
+  }
+  .wrap{max-width:900px;margin:0 auto;}
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+    margin:0 0 8px;
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:clamp(28px,5vw,42px);
+    margin:0 0 10px;
+    line-height:1.05;
+  }
+  .sub{color:var(--cream-dim);font-size:15px;max-width:56ch;line-height:1.5;}
+
+  section{
+    background:rgba(0,0,0,0.14);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:22px 20px;
+    margin-bottom:22px;
+  }
+  .step-label{
+    display:flex;align-items:center;gap:10px;margin-bottom:14px;
+  }
+  .step-num{
+    font-family:'Space Mono',monospace;
+    width:26px;height:26px;border-radius:50%;
+    background:var(--gold);color:var(--felt-dark);
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:700;flex:none;
+  }
+  .step-title{font-family:'Fraunces',serif;font-weight:600;font-size:19px;}
+  .step-hint{color:var(--cream-dim);font-size:13.5px;margin:0 0 16px 36px;line-height:1.5;}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(10,1fr);
+    gap:6px;
+    max-width:520px;
+  }
+  .ball{
+    aspect-ratio:1;
+    border-radius:50%;
+    border:1px solid rgba(244,239,230,0.25);
+    background:rgba(244,239,230,0.06);
+    color:var(--cream);
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    transition:transform .12s ease, background .12s ease, border-color .12s ease;
+    user-select:none;
+  }
+  .ball:hover{transform:translateY(-1px);border-color:var(--gold-soft);}
+  .ball.excluded{
+    background:var(--red);
+    border-color:var(--red-soft);
+    color:var(--cream);
+    font-weight:700;
+  }
+  .ball.hit{
+    background:var(--gold);
+    border-color:var(--gold-soft);
+    color:var(--felt-dark);
+    font-weight:700;
+  }
+  .ball.disabled{opacity:.35;cursor:not-allowed;}
+
+  .counter{
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    color:var(--gold-soft);
+    margin:14px 0 0 36px;
+  }
+  .counter b{color:var(--cream);}
+
+  button.action{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    background:var(--gold);
+    color:var(--felt-dark);
+    border:none;
+    padding:11px 20px;
+    border-radius:999px;
+    cursor:pointer;
+    margin:18px 0 0 36px;
+    transition:background .15s ease, transform .1s ease;
+  }
+  button.action:hover{background:var(--gold-soft);}
+  button.action:active{transform:scale(.98);}
+  button.action:disabled{
+    background:rgba(244,239,230,0.15);
+    color:var(--cream-dim);
+    cursor:not-allowed;
+  }
+  button.ghost{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--cream-dim);
+  }
+  button.ghost:hover{border-color:var(--gold-soft);color:var(--cream);background:transparent;}
+
+  .games{display:flex;flex-direction:column;gap:14px;margin-top:16px;}
+  .game-card{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 16px;
+    background:rgba(0,0,0,0.12);
+  }
+  .game-head{
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  }
+  .game-name{font-family:'Fraunces',serif;font-weight:600;font-size:16.5px;color:var(--gold-soft);}
+  .game-excl{font-family:'Space Mono',monospace;font-size:12.5px;color:var(--cream-dim);}
+  .toggle-link{
+    font-family:'Space Mono',monospace;font-size:12px;color:var(--gold-soft);
+    background:none;border:none;cursor:pointer;text-decoration:underline;padding:0;
+  }
+  .mini-grid{
+    display:none;
+    grid-template-columns:repeat(10,1fr);
+    gap:4px;margin-top:12px;max-width:420px;
+  }
+  .mini-grid.open{display:grid;}
+  .mini{
+    aspect-ratio:1;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Mono',monospace;font-size:10px;
+    background:rgba(244,239,230,0.08);color:var(--cream-dim);
+  }
+  .mini.out{background:var(--red);color:var(--cream);opacity:.55;}
+
+  .score-table{width:100%;border-collapse:collapse;margin-top:16px;}
+  .score-table th, .score-table td{
+    text-align:left;padding:10px 8px;
+    border-bottom:1px solid var(--line);
+    font-family:'Space Mono',monospace;font-size:13.5px;
+  }
+  .score-table th{color:var(--gold-soft);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:11px;}
+  .score-table td.pts{font-size:17px;font-weight:700;color:var(--cream);}
+  .score-table tr.best td{color:var(--gold);}
+  .score-table tr.best td.pts{color:var(--gold);}
+
+  .empty-note{color:var(--cream-dim);font-size:13px;margin:14px 0 0 36px;font-style:italic;}
+  .warn{color:var(--red-soft);font-size:13px;margin:10px 0 0 36px;}
+
+  .tabs{display:flex;gap:8px;margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:0;}
+  .tab-btn{
+    font-family:'Inter',sans-serif;font-weight:600;font-size:14px;
+    background:none;border:none;color:var(--cream-dim);
+    padding:10px 4px;cursor:pointer;position:relative;
+  }
+  .tab-btn.active{color:var(--gold-soft);}
+  .tab-btn.active::after{
+    content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--gold);
+  }
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
+  .copy-block{
+    border:1px solid var(--line);border-radius:12px;padding:16px;
+    background:rgba(0,0,0,0.12);margin-bottom:14px;
+  }
+  .copy-block-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;}
+  .copy-block .game-name{font-family:'Fraunces',serif;font-weight:600;font-size:16.5px;color:var(--gold-soft);}
+  .copy-block textarea{
+    width:100%;min-height:70px;resize:vertical;
+    background:rgba(244,239,230,0.06);border:1px solid var(--line);border-radius:8px;
+    color:var(--cream);font-family:'Space Mono',monospace;font-size:12.5px;
+    padding:10px;line-height:1.6;
+  }
+  .btn-copy{
+    font-family:'Inter',sans-serif;font-weight:600;font-size:13px;
+    background:var(--gold);color:var(--felt-dark);border:none;
+    padding:7px 14px;border-radius:999px;cursor:pointer;flex:none;
+  }
+  .btn-copy:hover{background:var(--gold-soft);}
+  .btn-copy.copied{background:var(--cream);color:var(--felt-dark);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Conferidor · Lotomania</p>
+    <h1>92 dezenas, 5 jogos de 90</h1>
+    <p class="sub">Escolha 8 dezenas para excluir, gere 5 jogos com 90 dezenas cada (cada um deixando de fora um par diferente dentro das 92 restantes) e confira os pontos de cada grupo contra o resultado oficial.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-btn-montar" data-tab="montar">Montar jogos</button>
+    <button class="tab-btn" id="tab-btn-copiar" data-tab="copiar">Copiar jogos</button>
+  </div>
+
+  <div id="tab-montar" class="tab-panel active">
+  <!-- STEP 1: exclude 8 -->
+  <section>
+    <div class="step-label"><div class="step-num">1</div><div class="step-title">Escolha as 8 dezenas para excluir</div></div>
+    <p class="step-hint">Clique nas bolas para marcar. Elas ficarão de fora dos 5 jogos.</p>
+    <div class="grid" id="grid-exclude"></div>
+    <p class="counter">Excluídas: <b id="excl-count">0</b>/8</p>
+  </section>
+
+  <!-- STEP 2: generate games -->
+  <section>
+    <div class="step-label"><div class="step-num">2</div><div class="step-title">Gerar os 5 jogos de 90 dezenas</div></div>
+    <p class="step-hint">Cada jogo usa as 92 dezenas restantes menos mais 2 dezenas sorteadas ao acaso — então cada jogo tem 90 dezenas e um par diferente de fora.</p>
+    <button class="action" id="btn-generate" disabled>Gerar 5 jogos</button>
+    <p class="empty-note" id="generate-note">Selecione as 8 dezenas acima para liberar este passo.</p>
+    <div class="games" id="games-area"></div>
+  </section>
+
+  <!-- STEP 3: check result -->
+  <section id="section-result" style="display:none;">
+    <div class="step-label"><div class="step-num">3</div><div class="step-title">Marque as 20 dezenas do resultado</div></div>
+    <p class="step-hint">Clique nas 20 dezenas sorteadas no concurso para conferir os pontos de cada grupo.</p>
+    <div class="grid" id="grid-result"></div>
+    <p class="counter">Marcadas: <b id="result-count">0</b>/20</p>
+    <button class="action" id="btn-check" disabled>Conferir pontos</button>
+    <button class="action ghost" id="btn-reset-result">Limpar resultado</button>
+  </section>
+
+  <!-- STEP 4: scores -->
+  <section id="section-scores" style="display:none;">
+    <div class="step-label"><div class="step-num">4</div><div class="step-title">Pontos por grupo</div></div>
+    <table class="score-table">
+      <thead><tr><th>Grupo</th><th>Dezenas de fora (além das 8)</th><th>Pontos</th></tr></thead>
+      <tbody id="score-body"></tbody>
+    </table>
+  </section>
+  </div>
+
+  <!-- COPY TAB -->
+  <div id="tab-copiar" class="tab-panel">
+    <section>
+      <div class="step-label"><div class="step-title">Dezenas de cada jogo, prontas pra copiar</div></div>
+      <p class="step-hint" style="margin-left:0;">Gere os 5 jogos na aba "Montar jogos" primeiro. Cada bloco abaixo traz as 90 dezenas do grupo, em ordem, separadas por vírgula — clique em "Copiar" para colar direto onde precisar.</p>
+      <div id="copy-area"></div>
+      <p class="empty-note" id="copy-empty" style="margin-left:0;">Nenhum jogo gerado ainda.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+const TOTAL = 100; // 00 a 99
+function pad(n){return n.toString().padStart(2,'0');}
+
+// ---------- STEP 1: exclude grid ----------
+const gridExclude = document.getElementById('grid-exclude');
+const excludedSet = new Set();
+for(let i=0;i<TOTAL;i++){
+  const b = document.createElement('div');
+  b.className = 'ball';
+  b.textContent = pad(i);
+  b.dataset.num = i;
+  b.addEventListener('click', () => {
+    if(excludedSet.has(i)){
+      excludedSet.delete(i);
+      b.classList.remove('excluded');
+    } else {
+      if(excludedSet.size >= 8) return;
+      excludedSet.add(i);
+      b.classList.add('excluded');
+    }
+    updateExcludeCounter();
+  });
+  gridExclude.appendChild(b);
+}
+function updateExcludeCounter(){
+  document.getElementById('excl-count').textContent = excludedSet.size;
+  const ready = excludedSet.size === 8;
+  document.getElementById('btn-generate').disabled = !ready;
+  document.getElementById('generate-note').style.display = ready ? 'none' : 'block';
+  document.querySelectorAll('#grid-exclude .ball').forEach(el=>{
+    const n = Number(el.dataset.num);
+    el.classList.toggle('disabled', excludedSet.size>=8 && !excludedSet.has(n));
+  });
+}
+
+// ---------- STEP 2: generate 5 games of 90 ----------
+let games = []; // each: {name, extraExcluded:[a,b], excludedFull:Set}
+document.getElementById('btn-generate').addEventListener('click', () => {
+  const remaining = [];
+  for(let i=0;i<TOTAL;i++) if(!excludedSet.has(i)) remaining.push(i);
+  // shuffle remaining (92 numbers), take 10, split into 5 pairs
+  const pool = [...remaining];
+  for(let i=pool.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [pool[i],pool[j]] = [pool[j],pool[i]];
+  }
+  const extras = pool.slice(0,10);
+  games = [];
+  for(let g=0; g<5; g++){
+    const pair = [extras[g*2], extras[g*2+1]];
+    const excludedFull = new Set([...excludedSet, ...pair]);
+    games.push({ name: 'Grupo '+(g+1), extraExcluded: pair, excludedFull });
+  }
+  renderGames();
+  renderCopyTab();
+  document.getElementById('section-result').style.display = 'block';
+  buildResultGrid();
+});
+
+// ---------- COPY TAB ----------
+function renderCopyTab(){
+  const area = document.getElementById('copy-area');
+  const empty = document.getElementById('copy-empty');
+  area.innerHTML = '';
+  if(!games.length){ empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  games.forEach((g, idx) => {
+    const numbers = [];
+    for(let i=0;i<TOTAL;i++) if(!g.excludedFull.has(i)) numbers.push(pad(i));
+    const text = numbers.join(', ');
+    const block = document.createElement('div');
+    block.className = 'copy-block';
+    block.innerHTML = `
+      <div class="copy-block-head">
+        <div class="game-name">${g.name} · 90 dezenas</div>
+        <button class="btn-copy" data-idx="${idx}">Copiar</button>
+      </div>
+      <textarea readonly id="copy-text-${idx}">${text}</textarea>
+    `;
+    area.appendChild(block);
+    block.querySelector('.btn-copy').addEventListener('click', (e) => {
+      const ta = document.getElementById('copy-text-'+idx);
+      ta.select();
+      navigator.clipboard.writeText(text).then(() => {
+        e.target.textContent = 'Copiado!';
+        e.target.classList.add('copied');
+        setTimeout(() => { e.target.textContent = 'Copiar'; e.target.classList.remove('copied'); }, 1500);
+      }).catch(() => {
+        document.execCommand('copy');
+        e.target.textContent = 'Copiado!';
+        setTimeout(() => { e.target.textContent = 'Copiar'; }, 1500);
+      });
+    });
+  });
+}
+
+// ---------- TAB SWITCHING ----------
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+function renderGames(){
+  const area = document.getElementById('games-area');
+  area.innerHTML = '';
+  games.forEach((g, idx) => {
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.innerHTML = `
+      <div class="game-head">
+        <div class="game-name">${g.name} · 90 dezenas</div>
+        <div class="game-excl">fora extra: ${g.extraExcluded.map(pad).join(' · ')}</div>
+        <button class="toggle-link" data-idx="${idx}">ver dezenas</button>
+      </div>
+      <div class="mini-grid" id="mini-${idx}"></div>
+    `;
+    area.appendChild(card);
+    const mini = card.querySelector('.mini-grid');
+    for(let i=0;i<TOTAL;i++){
+      const m = document.createElement('div');
+      m.className = 'mini' + (g.excludedFull.has(i) ? ' out' : '');
+      m.textContent = pad(i);
+      mini.appendChild(m);
+    }
+    card.querySelector('.toggle-link').addEventListener('click', (e)=>{
+      mini.classList.toggle('open');
+      e.target.textContent = mini.classList.contains('open') ? 'ocultar' : 'ver dezenas';
+    });
+  });
+}
+
+// ---------- STEP 3: result grid ----------
+const resultSet = new Set();
+function buildResultGrid(){
+  const gridResult = document.getElementById('grid-result');
+  if(gridResult.childElementCount) return; // build once
+  for(let i=0;i<TOTAL;i++){
+    const b = document.createElement('div');
+    b.className = 'ball';
+    b.textContent = pad(i);
+    b.dataset.num = i;
+    b.addEventListener('click', () => {
+      if(resultSet.has(i)){
+        resultSet.delete(i);
+        b.classList.remove('hit');
+      } else {
+        if(resultSet.size >= 20) return;
+        resultSet.add(i);
+        b.classList.add('hit');
+      }
+      updateResultCounter();
+    });
+    gridResult.appendChild(b);
+  }
+}
+function updateResultCounter(){
+  document.getElementById('result-count').textContent = resultSet.size;
+  document.getElementById('btn-check').disabled = resultSet.size !== 20;
+  document.querySelectorAll('#grid-result .ball').forEach(el=>{
+    const n = Number(el.dataset.num);
+    el.classList.toggle('disabled', resultSet.size>=20 && !resultSet.has(n));
+  });
+}
+document.getElementById('btn-reset-result').addEventListener('click', ()=>{
+  resultSet.clear();
+  document.querySelectorAll('#grid-result .ball').forEach(el=>el.classList.remove('hit'));
+  updateResultCounter();
+  document.getElementById('section-scores').style.display = 'none';
+});
+
+// ---------- STEP 4: scoring ----------
+document.getElementById('btn-check').addEventListener('click', () => {
+  const body = document.getElementById('score-body');
+  body.innerHTML = '';
+  const rows = games.map(g => {
+    let pts = 0;
+    resultSet.forEach(n => { if(!g.excludedFull.has(n)) pts++; });
+    return {name:g.name, extra:g.extraExcluded, pts};
+  });
+  const maxPts = Math.max(...rows.map(r=>r.pts));
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    if(r.pts === maxPts) tr.classList.add('best');
+    tr.innerHTML = `<td>${r.name}</td><td>${r.extra.map(pad).join(' · ')}</td><td class="pts">${r.pts}/20</td>`;
+    body.appendChild(tr);
+  });
+  document.getElementById('section-scores').style.display = 'block';
+  document.getElementById('section-scores').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+updateExcludeCounter();
+</script>
+</body>
+</html>
